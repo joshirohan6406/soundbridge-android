@@ -40,7 +40,7 @@ class SbButton extends StatelessWidget {
             backgroundColor: bg,
             foregroundColor: fg,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: SBRadius.md),
+            shape: const RoundedRectangleBorder(borderRadius: SBRadius.md),
             side: isSecondary
                 ? const BorderSide(color: SBColors.border2)
                 : BorderSide.none,

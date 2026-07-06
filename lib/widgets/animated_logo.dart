@@ -46,7 +46,9 @@ class _AnimatedLogoState extends State<AnimatedLogo>
 
   @override
   void dispose() {
-    for (final c in _controllers) c.dispose();
+    for (final c in _controllers) {
+      c.dispose();
+    }
     super.dispose();
   }
 

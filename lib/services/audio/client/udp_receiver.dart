@@ -7,14 +7,13 @@ import '../../../core/constants.dart';
 class UdpReceiver {
   RawDatagramSocket? _socket;
   void Function(AudioPacket packet)? onPacket;
-  bool _running = false;
 
-  Future<void> start() async {
+  Future<void> start({int port = SBConstants.audioPort}) async {
     _socket = await RawDatagramSocket.bind(
       InternetAddress.anyIPv4,
-      SBConstants.audioPort,
+      port,
     );
-    _running = true;
+
     _socket!.listen((event) {
       if (event == RawSocketEvent.read) {
         final dg = _socket!.receive();
@@ -31,7 +30,6 @@ class UdpReceiver {
   }
 
   Future<void> stop() async {
-    _running = false;
     _socket?.close();
     _socket = null;
   }

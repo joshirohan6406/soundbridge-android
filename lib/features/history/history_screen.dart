@@ -221,7 +221,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.history_rounded,
             size: 56,
             color: SBColors.textTertiary,

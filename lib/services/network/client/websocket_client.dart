@@ -15,6 +15,8 @@ class WebSocketClient {
   void Function(Map<String, dynamic> msg)? onMessage;
   void Function()? onConnected;
   void Function()? onDisconnected;
+  void Function(int attempt)? onReconnectAttempt;
+  void Function()? onReconnectFailed;
 
   bool get isConnected => _channel != null;
 
@@ -68,7 +70,7 @@ class WebSocketClient {
   void _startPing() {
     _pingTimer?.cancel();
     _pingTimer = Timer.periodic(
-      Duration(seconds: SBConstants.pingIntervalSeconds),
+      const Duration(seconds: SBConstants.pingIntervalSeconds),
       (_) => send({
         'type': SBConstants.msgPing,
         'timestamp': DateTime.now().microsecondsSinceEpoch,
@@ -87,23 +89,44 @@ class WebSocketClient {
 
   void _scheduleReconnect() {
     _reconnectTimer?.cancel();
+    final retryDelays = <int>[2, 3, 5, 8, 13, 21, 34];
     int attempts = 0;
-    _reconnectTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
-      attempts++;
-      if (attempts > 7 || !_shouldReconnect) {
-        timer.cancel();
+
+    Future<void> attemptReconnect() async {
+      if (!_shouldReconnect) {
         return;
       }
-      await _connect();
-      if (isConnected) timer.cancel();
-    });
+      if (attempts >= retryDelays.length) {
+        onReconnectFailed?.call();
+        return;
+      }
+
+      final nextAttempt = attempts + 1;
+      onReconnectAttempt?.call(nextAttempt);
+      _reconnectTimer = Timer(
+        Duration(seconds: retryDelays[attempts]),
+        () async {
+          attempts++;
+          await _connect();
+          if (!isConnected) {
+            await attemptReconnect();
+          }
+        },
+      );
+    }
+
+    unawaited(attemptReconnect());
   }
 
   Future<void> disconnect() async {
     _shouldReconnect = false;
     _pingTimer?.cancel();
     _reconnectTimer?.cancel();
-    await _channel?.sink.close();
+    try {
+      await _channel?.sink.close();
+    } catch (_) {
+      // Connection may already be in a bad state — ignore.
+    }
     _channel = null;
   }
 }

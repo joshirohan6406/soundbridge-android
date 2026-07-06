@@ -4,8 +4,16 @@ import '../models/connected_device.dart';
 class DevicesNotifier extends StateNotifier<List<ConnectedDevice>> {
   DevicesNotifier() : super([]);
 
-  void addDevice(ConnectedDevice device) {
-    state = [...state, device];
+  void upsertDevice(ConnectedDevice device) {
+    final index = state.indexWhere((d) => d.id == device.id);
+    if (index == -1) {
+      state = [...state, device];
+      return;
+    }
+
+    final next = [...state];
+    next[index] = device;
+    state = next;
   }
 
   void removeDevice(String deviceId) {

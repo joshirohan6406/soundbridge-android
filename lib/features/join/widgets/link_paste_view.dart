@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/theme.dart';
 import '../../../models/session.dart';
 import '../../../services/join/deep_link_service.dart';
@@ -15,6 +16,21 @@ class LinkPasteView extends StatefulWidget {
 class _LinkPasteViewState extends State<LinkPasteView> {
   final _ctrl = TextEditingController();
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _prefillFromClipboard();
+  }
+
+  Future<void> _prefillFromClipboard() async {
+    final data = await Clipboard.getData('text/plain');
+    final text = data?.text?.trim() ?? '';
+    if (!mounted || text.isEmpty || !text.startsWith('soundbridge://')) {
+      return;
+    }
+    _ctrl.text = text;
+  }
 
   void _tryJoin() {
     final text = _ctrl.text.trim();

@@ -114,7 +114,7 @@ ThemeData soundBridgeTheme() {
       style: ElevatedButton.styleFrom(
         backgroundColor: SBColors.blue,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: SBRadius.md),
+        shape: const RoundedRectangleBorder(borderRadius: SBRadius.md),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
       ),
     ),

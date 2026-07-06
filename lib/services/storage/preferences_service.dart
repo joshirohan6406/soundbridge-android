@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/audio_mode.dart';
+import '../../models/host_audio_source.dart';
 
 class PreferencesService {
   static const _keyDisplayName = 'display_name';
@@ -7,7 +8,7 @@ class PreferencesService {
   static const _keyLowData = 'low_data';
   static const _keyBatteryAware = 'battery_aware';
   static const _keyNfcEnabled = 'nfc_enabled';
-  static const _keyTheme = 'theme';
+  static const _keyHostAudioSource = 'host_audio_source';
 
   static Future<SharedPreferences> get _prefs =>
       SharedPreferences.getInstance();
@@ -61,5 +62,16 @@ class PreferencesService {
   static Future<void> setNfcEnabled(bool value) async {
     final p = await _prefs;
     await p.setBool(_keyNfcEnabled, value);
+  }
+
+  static Future<HostAudioSource> getHostAudioSource() async {
+    final p = await _prefs;
+    final name = p.getString(_keyHostAudioSource);
+    return HostAudioSource.fromName(name);
+  }
+
+  static Future<void> setHostAudioSource(HostAudioSource source) async {
+    final p = await _prefs;
+    await p.setString(_keyHostAudioSource, source.wireName);
   }
 }

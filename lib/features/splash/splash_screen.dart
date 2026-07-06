@@ -71,8 +71,8 @@ class _SplashScreenState extends State<SplashScreen>
                 _featureRow(
                   Icons.sync_rounded,
                   SBColors.blue,
-                  'Perfect sync',
-                  'Under 80ms latency on local WiFi',
+                  'Low-latency sync',
+                  'Tuned for live local Wi-Fi playback',
                 ),
                 const SizedBox(height: 14),
                 _featureRow(
@@ -86,10 +86,10 @@ class _SplashScreenState extends State<SplashScreen>
                   Icons.wifi_off_rounded,
                   SBColors.pink,
                   '100% offline',
-                  'No internet. No accounts. No limits.',
+                  'No internet. No accounts. Just local audio.',
                 ),
                 const Spacer(flex: 3),
-                LinearProgressIndicator(
+                const LinearProgressIndicator(
                   backgroundColor: SBColors.surface2,
                   valueColor: AlwaysStoppedAnimation<Color>(SBColors.blue),
                 ),

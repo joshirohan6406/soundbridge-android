@@ -4,6 +4,7 @@ import '../../models/session.dart';
 import '../../models/connected_device.dart';
 import '../../models/audio_mode.dart';
 import '../../models/join_method.dart';
+import '../../models/connection_status.dart';
 import '../../core/constants.dart';
 import 'session_password_service.dart';
 
@@ -13,25 +14,35 @@ class SessionManager {
   String? _passwordHash;
 
   void Function(ConnectedDevice device)? onDeviceJoined;
+  void Function(ConnectedDevice device)? onDeviceUpdated;
   void Function(String deviceId, String reason)? onDeviceLeft;
   void Function()? onSessionEnded;
 
   Session? get currentSession => _session;
   List<ConnectedDevice> get devices => _devices.values.toList();
   int get deviceCount => _devices.length;
+  int get connectedDeviceCount => _devices.values
+      .where((device) => device.status == ConnectionStatus.connected)
+      .length;
   bool get hasSession => _session != null;
+  ConnectedDevice? deviceById(String deviceId) => _devices[deviceId];
 
   Future<Session> createSession({
     required String ip,
     AudioMode mode = AudioMode.music,
+    String? hostNameOverride,
     String? password,
   }) async {
     final id = const Uuid().v4();
     String hostName;
-    try {
-      hostName = Platform.localHostname;
-    } catch (_) {
-      hostName = 'SoundBridge Host';
+    if (hostNameOverride != null && hostNameOverride.trim().isNotEmpty) {
+      hostName = hostNameOverride.trim();
+    } else {
+      try {
+        hostName = Platform.localHostname;
+      } catch (_) {
+        hostName = 'SoundBridge Host';
+      }
     }
     _passwordHash = (password != null && password.isNotEmpty)
         ? SessionPasswordService.hash(password)
@@ -57,7 +68,8 @@ class SessionManager {
     int maxDevices = 10,
   }) {
     if (_session == null) return 'no_session';
-    if (_devices.length >= maxDevices) return 'session_full';
+    final existingDevice = _devices.containsKey(deviceId);
+    if (!existingDevice && _devices.length >= maxDevices) return 'session_full';
     if (_passwordHash != null && passwordHash != _passwordHash) {
       return 'wrong_password';
     }
@@ -69,16 +81,23 @@ class SessionManager {
     required String displayName,
     required String ip,
     required JoinMethod joinMethod,
+    ConnectionStatus status = ConnectionStatus.connected,
   }) {
+    final existed = _devices.containsKey(deviceId);
     final device = ConnectedDevice(
       id: deviceId,
       displayName: displayName,
       ip: ip,
       joinMethod: joinMethod,
       joinedAt: DateTime.now(),
+      status: status,
     );
     _devices[deviceId] = device;
-    onDeviceJoined?.call(device);
+    if (existed) {
+      onDeviceUpdated?.call(device);
+    } else {
+      onDeviceJoined?.call(device);
+    }
     return device;
   }
 
@@ -90,11 +109,24 @@ class SessionManager {
   }
 
   void updateLatency(String deviceId, int latencyMs) {
-    _devices[deviceId]?.addLatency(latencyMs);
+    final device = _devices[deviceId];
+    if (device == null) return;
+    device.addLatency(latencyMs);
+    onDeviceUpdated?.call(device);
   }
 
   void setVolume(String deviceId, double volume) {
-    _devices[deviceId]?.volume = volume;
+    final device = _devices[deviceId];
+    if (device == null) return;
+    device.volume = volume;
+    onDeviceUpdated?.call(device);
+  }
+
+  void setDeviceStatus(String deviceId, ConnectionStatus status) {
+    final device = _devices[deviceId];
+    if (device == null || device.status == status) return;
+    device.status = status;
+    onDeviceUpdated?.call(device);
   }
 
   void setMode(AudioMode mode) {

@@ -86,11 +86,11 @@ class _ScannerOverlay extends CustomPainter {
 
     const len = 28.0;
     const r = 4.0;
-    final m = 16.0;
+    const m = 16.0;
 
     // Top left
-    canvas.drawLine(Offset(m, m + len), Offset(m, m + r), paint);
-    canvas.drawLine(Offset(m, m), Offset(m + len, m), paint);
+    canvas.drawLine(const Offset(m, m + len), const Offset(m, m + r), paint);
+    canvas.drawLine(const Offset(m, m), const Offset(m + len, m), paint);
     // Top right
     canvas.drawLine(
         Offset(size.width - m - len, m), Offset(size.width - m, m), paint);

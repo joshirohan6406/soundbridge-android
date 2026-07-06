@@ -63,7 +63,9 @@ class _NfcTapViewState extends State<NfcTapView> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    for (final r in _rings) r.dispose();
+    for (final r in _rings) {
+      r.dispose();
+    }
     super.dispose();
   }
 

@@ -9,18 +9,38 @@ class SBConstants {
   static const int monoChannels = 1;
   static const int bitrateStereo = 64000;
   static const int bitrateMono = 48000;
+  static const String codecPcm16 = 'pcm16';
+  static const String codecOpus = 'opus';
 
-  static const int bufferMovie = 200;
-  static const int bufferMusic = 120;
-  static const int bufferGaming = 60;
+  static const int bufferMovie = 140;
+  static const int bufferMusic = 80;
+  static const int bufferGaming = 40;
 
   static const String appId = 'soundbridge';
-  static const String protocolVersion = '1';
+  static const String protocolVersion = '2';
   static const String deepLinkScheme = 'soundbridge';
 
   static const int pingIntervalSeconds = 2;
   static const int pongTimeoutSeconds = 6;
 
+  // Clock sync
+  static const int clockSyncIntervalSeconds = 30;
+  static const int clockSyncSamples = 3;
+
+  // Adaptive bitrate bounds
+  static const int minBitrateKbps = 16;
+  static const int maxBitrateKbps = 128;
+  static const double lossThresholdIncrease = 0.005; // <0.5% → increase
+  static const double lossThresholdDecrease = 0.02;  // >2% → decrease
+
+  // mDNS
+  static const String mdnsServiceType = '_soundbridge._tcp';
+  static const String mdnsServiceName = 'SoundBridge';
+
+  // Session recording
+  static const String recordingsDir = 'soundbridge_recordings';
+
+  // ── WebSocket message types ──
   static const String msgJoinConfirm = 'JOIN_CONFIRM';
   static const String msgJoinAck = 'JOIN_ACK';
   static const String msgJoinReject = 'JOIN_REJECT';
@@ -35,4 +55,31 @@ class SBConstants {
   static const String msgNfcStatus = 'NFC_STATUS';
   static const String msgPing = 'PING';
   static const String msgPong = 'PONG';
+
+  // Chat
+  static const String msgChat = 'CHAT';
+  static const String msgChatAck = 'CHAT_ACK';
+
+  // Now playing
+  static const String msgNowPlaying = 'NOW_PLAYING';
+
+  // Adaptive bitrate
+  static const String msgBitrateReport = 'BITRATE_REPORT';
+  static const String msgBitrateChange = 'BITRATE_CHANGE';
+
+  // Multi-zone
+  static const String msgZoneCreate = 'ZONE_CREATE';
+  static const String msgZoneDelete = 'ZONE_DELETE';
+  static const String msgZoneAssign = 'ZONE_ASSIGN';
+  static const String msgZoneUpdate = 'ZONE_UPDATE';
+
+  // Sync
+  static const String msgSyncPulse = 'SYNC_PULSE';
+
+  // Recording
+  static const String msgRecordingStart = 'RECORDING_START';
+  static const String msgRecordingStop = 'RECORDING_STOP';
+
+  // EQ
+  static const String msgEqUpdate = 'EQ_UPDATE';
 }

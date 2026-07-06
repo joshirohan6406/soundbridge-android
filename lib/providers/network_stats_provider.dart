@@ -28,14 +28,15 @@ class NetworkStatsNotifier extends StateNotifier<NetworkStats> {
 
   void update(int latencyMs, int jitterMs) {
     String label;
-    if (latencyMs < 80)
+    if (latencyMs < 80) {
       label = 'Excellent';
-    else if (latencyMs < 150)
+    } else if (latencyMs < 150) {
       label = 'Good';
-    else if (latencyMs < 250)
+    } else if (latencyMs < 250) {
       label = 'Fair';
-    else
+    } else {
       label = 'Poor';
+    }
 
     state = state.copyWith(
       latencyMs: latencyMs,

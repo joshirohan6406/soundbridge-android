@@ -1,61 +1,106 @@
 import 'dart:async';
 import '../../../core/constants.dart';
+import '../../logging/sb_logger.dart';
 
+/// Monitors network quality (latency, jitter, packet loss) and reports
+/// statistics to the host for adaptive bitrate decisions.
 class NetworkMonitor {
-  final List<int> _latencyHistory = [];
-  int _latencyMs = 0;
-  int _jitterMs = 0;
+  final List<int> _latencies = [];
+  final List<int> _jitters = [];
+  int _lastLatencyMs = 0;
+  int _lastJitterMs = 0;
+  int _packetsReceived = 0;
+  int _packetsLost = 0;
+  int _lastSequence = -1;
   Timer? _reportTimer;
 
   void Function(int latencyMs, int jitterMs)? onStats;
 
-  int get latencyMs => _latencyMs;
-  int get jitterMs => _jitterMs;
+  int get latencyMs => _lastLatencyMs;
+  int get jitterMs => _lastJitterMs;
+  int get packetsReceived => _packetsReceived;
+  int get packetsLost => _packetsLost;
 
-  String get qualityLabel {
-    if (_latencyMs < 80) return 'Excellent';
-    if (_latencyMs < 150) return 'Good';
-    if (_latencyMs < 250) return 'Fair';
-    return 'Poor';
+  /// Packet loss ratio (0.0–1.0).
+  double get lossRatio {
+    final total = _packetsReceived + _packetsLost;
+    return total > 0 ? _packetsLost / total : 0.0;
   }
 
-  void recordPacket(int sentAtUs, int receivedAtUs) {
-    final latency = ((receivedAtUs - sentAtUs) ~/ 1000).abs();
-    _latencyMs = latency;
-    _latencyHistory.add(latency);
-    if (_latencyHistory.length > 30) {
-      _latencyHistory.removeAt(0);
+  /// Record a received packet and calculate latency/jitter.
+  void recordPacket(int sentTimestampUs, int receivedAtHostUs) {
+    _packetsReceived++;
+    final oneWayUs = (receivedAtHostUs - sentTimestampUs).abs();
+    final oneWayMs = oneWayUs ~/ 1000;
+
+    _latencies.add(oneWayMs);
+    if (_latencies.length > 50) _latencies.removeAt(0);
+
+    _lastLatencyMs = oneWayMs;
+
+    if (_latencies.length >= 2) {
+      final prev = _latencies[_latencies.length - 2];
+      final jitter = (oneWayMs - prev).abs();
+      _jitters.add(jitter);
+      if (_jitters.length > 50) _jitters.removeAt(0);
+      _lastJitterMs = _jitters.isEmpty
+          ? 0
+          : (_jitters.reduce((a, b) => a + b) / _jitters.length).round();
     }
-    _computeJitter();
+
+    onStats?.call(_lastLatencyMs, _lastJitterMs);
   }
 
-  void _computeJitter() {
-    if (_latencyHistory.length < 2) return;
-    int sum = 0;
-    for (int i = 1; i < _latencyHistory.length; i++) {
-      sum += (_latencyHistory[i] - _latencyHistory[i - 1]).abs();
+  /// Track sequence numbers for packet loss detection.
+  void recordSequence(int seq) {
+    if (_lastSequence >= 0 && seq > _lastSequence + 1) {
+      _packetsLost += seq - _lastSequence - 1;
     }
-    _jitterMs = sum ~/ (_latencyHistory.length - 1);
+    _lastSequence = seq;
   }
 
+  /// Start periodic stats reporting to the host via WebSocket.
   void startReporting(
-      void Function(Map<String, dynamic>) send, String deviceId) {
+    void Function(Map<String, dynamic>) send,
+    String deviceId,
+  ) {
     _reportTimer?.cancel();
     _reportTimer = Timer.periodic(
-      Duration(seconds: SBConstants.pingIntervalSeconds),
-      (_) => send({
-        'type': SBConstants.msgLatencyReport,
-        'deviceId': deviceId,
-        'latencyMs': _latencyMs,
-        'jitterMs': _jitterMs,
-      }),
+      Duration(seconds: SBConstants.pingIntervalSeconds * 2),
+      (_) {
+        send({
+          'type': SBConstants.msgLatencyReport,
+          'deviceId': deviceId,
+          'latencyMs': _lastLatencyMs,
+          'jitterMs': _lastJitterMs,
+          'lossRatio': lossRatio,
+          'packetsReceived': _packetsReceived,
+          'packetsLost': _packetsLost,
+        });
+      },
     );
+    SBLogger.instance.info('NetworkMonitor', 'Reporting started');
   }
 
-  void stop() {
+  void stopReporting() {
     _reportTimer?.cancel();
-    _latencyHistory.clear();
-    _latencyMs = 0;
-    _jitterMs = 0;
+    _reportTimer = null;
+  }
+
+  /// Get average latency over recent samples.
+  int get avgLatencyMs {
+    if (_latencies.isEmpty) return 0;
+    return (_latencies.reduce((a, b) => a + b) / _latencies.length).round();
+  }
+
+  void reset() {
+    _latencies.clear();
+    _jitters.clear();
+    _lastLatencyMs = 0;
+    _lastJitterMs = 0;
+    _packetsReceived = 0;
+    _packetsLost = 0;
+    _lastSequence = -1;
+    stopReporting();
   }
 }

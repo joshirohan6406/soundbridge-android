@@ -40,6 +40,8 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _topBar(),
               const SizedBox(height: 28),
+              _heroStrip(),
+              const SizedBox(height: 20),
               _actionCards(),
               const SizedBox(height: 28),
               if (_recent.isNotEmpty) _recentSessions(),
@@ -145,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        'Scan QR, tap NFC, or paste a link',
+                        'Scan QR, tap NFC, or paste an invite link',
                         style: TextStyle(
                           fontFamily: SBFonts.dmSans,
                           fontSize: 13,
@@ -172,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icons.broadcast_on_personal_rounded,
                 color: SBColors.teal,
                 title: 'Host',
-                subtitle: 'Stream from phone',
+                subtitle: 'System audio or mic',
                 onTap: () => context.push('/host'),
               ),
             ),
@@ -189,6 +191,45 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ],
+    );
+  }
+
+  Widget _heroStrip() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF11203A), Color(0xFF0B5D66)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Share audio like a premium product',
+            style: TextStyle(
+              fontFamily: SBFonts.syne,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Best results come from the same Wi-Fi network, host system audio on Android 10+, and Gaming mode for the shortest delay.',
+            style: TextStyle(
+              fontFamily: SBFonts.dmSans,
+              fontSize: 13,
+              height: 1.45,
+              color: Colors.white.withValues(alpha: 0.84),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -368,7 +409,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _bottomNav() {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: SBColors.surface1,
         border: Border(top: BorderSide(color: SBColors.border1)),
       ),

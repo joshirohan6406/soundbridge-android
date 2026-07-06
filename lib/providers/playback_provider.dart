@@ -69,6 +69,10 @@ class PlaybackNotifier extends StateNotifier<PlaybackState> {
     state = state.copyWith(volume: volume);
   }
 
+  void setBackground(bool isBackground) {
+    state = state.copyWith(isBackground: isBackground);
+  }
+
   void reset() => state = const PlaybackState();
 }
 

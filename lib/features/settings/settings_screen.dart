@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../models/audio_mode.dart';
+import '../../models/host_audio_source.dart';
 import '../../providers/settings_provider.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -28,13 +29,19 @@ class SettingsScreen extends ConsumerWidget {
                     icon: Icons.person_rounded,
                     label: 'Display name',
                     value: settings.displayName,
-                    onTap: () => _editName(context, notifier, settings.displayName),
+                    onTap: () =>
+                        _editName(context, notifier, settings.displayName),
                   ),
                   const SizedBox(height: 20),
                   _section('Audio'),
                   _modeTile(
                     settings.defaultMode,
                     (mode) => notifier.setDefaultMode(mode),
+                  ),
+                  const SizedBox(height: 10),
+                  _hostSourceTile(
+                    settings.hostAudioSource,
+                    (source) => notifier.setHostAudioSource(source),
                   ),
                   const SizedBox(height: 20),
                   _section('Network'),
@@ -43,7 +50,7 @@ class SettingsScreen extends ConsumerWidget {
                     label: 'Low data mode',
                     subtitle: 'Reduces bitrate for weak WiFi',
                     value: settings.lowData,
-                    onChanged: notifier.setLowData,
+                    onChanged: (v) => notifier.setLowData(v),
                   ),
                   const SizedBox(height: 10),
                   _switchTile(
@@ -51,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
                     label: 'Battery-aware mode',
                     subtitle: 'Increases buffer below 20% battery',
                     value: settings.batteryAware,
-                    onChanged: notifier.setBatteryAware,
+                    onChanged: (v) => notifier.setBatteryAware(v),
                   ),
                   const SizedBox(height: 10),
                   _switchTile(
@@ -59,7 +66,7 @@ class SettingsScreen extends ConsumerWidget {
                     label: 'NFC joining',
                     subtitle: 'Allow others to tap to join',
                     value: settings.nfcEnabled,
-                    onChanged: notifier.setNfcEnabled,
+                    onChanged: (v) => notifier.setNfcEnabled(v),
                   ),
                   const SizedBox(height: 28),
                   _version(),
@@ -215,9 +222,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 14),
           Row(
-            children: AudioMode.values
-                .where((m) => m != AudioMode.custom)
-                .map((m) {
+            children:
+                AudioMode.values.where((m) => m != AudioMode.custom).map((m) {
               final active = m == current;
               return Expanded(
                 child: GestureDetector(
@@ -226,9 +232,7 @@ class SettingsScreen extends ConsumerWidget {
                     margin: const EdgeInsets.only(right: 6),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: active
-                          ? SBColors.blueAccent
-                          : SBColors.surface3,
+                      color: active ? SBColors.blueAccent : SBColors.surface3,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
                         color: active
@@ -243,9 +247,7 @@ class SettingsScreen extends ConsumerWidget {
                         fontFamily: SBFonts.dmSans,
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: active
-                            ? SBColors.blue
-                            : SBColors.textSecondary,
+                        color: active ? SBColors.blue : SBColors.textSecondary,
                       ),
                     ),
                   ),
@@ -258,12 +260,120 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Widget _hostSourceTile(
+    HostAudioSource current,
+    void Function(HostAudioSource) onChanged,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: SBColors.surface2,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: SBColors.border1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.surround_sound_rounded,
+                color: SBColors.blue,
+                size: 20,
+              ),
+              const SizedBox(width: 14),
+              Text(
+                'Host audio source',
+                style: TextStyle(
+                  fontFamily: SBFonts.dmSans,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: SBColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Use system audio on Android 10+ for the best hosting experience.',
+            style: TextStyle(
+              fontFamily: SBFonts.dmSans,
+              fontSize: 12,
+              color: SBColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 14),
+          ...HostAudioSource.values.map(
+            (source) {
+              final active = source == current;
+              return GestureDetector(
+                onTap: () => onChanged(source),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: active ? SBColors.blueAccent : SBColors.surface3,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: active
+                          ? SBColors.blue.withValues(alpha: 0.35)
+                          : SBColors.border1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        active
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_off_rounded,
+                        color: active ? SBColors.blue : SBColors.textTertiary,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              source.label,
+                              style: TextStyle(
+                                fontFamily: SBFonts.dmSans,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: active
+                                    ? SBColors.blue
+                                    : SBColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              source.description,
+                              style: TextStyle(
+                                fontFamily: SBFonts.dmSans,
+                                fontSize: 12,
+                                color: SBColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _switchTile({
     required IconData icon,
     required String label,
     required String subtitle,
     required bool value,
-    required Future<void> Function(bool) onChanged,
+    required void Function(bool) onChanged,
   }) {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -304,7 +414,7 @@ class SettingsScreen extends ConsumerWidget {
           Switch(
             value: value,
             onChanged: onChanged,
-            activeColor: SBColors.blue,
+            activeThumbColor: SBColors.blue,
             inactiveTrackColor: SBColors.surface3,
           ),
         ],
@@ -349,7 +459,7 @@ class SettingsScreen extends ConsumerWidget {
             color: SBColors.textPrimary,
             fontFamily: SBFonts.dmSans,
           ),
-          decoration: InputDecoration(
+          decoration: const InputDecoration(
             hintText: 'My Phone',
             hintStyle: TextStyle(color: SBColors.textTertiary),
             enabledBorder: UnderlineInputBorder(
@@ -363,14 +473,14 @@ class SettingsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text(
+            child: const Text(
               'Cancel',
               style: TextStyle(color: SBColors.textSecondary),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: Text(
+            child: const Text(
               'Save',
               style: TextStyle(color: SBColors.blue),
             ),

@@ -151,13 +151,13 @@ class _EqualizerScreenState extends State<EqualizerScreen> {
           child: RotatedBox(
             quarterTurns: 3,
             child: SliderTheme(
-              data: SliderThemeData(
+              data: const SliderThemeData(
                 activeTrackColor: SBColors.blue,
                 inactiveTrackColor: SBColors.surface3,
                 thumbColor: SBColors.blue,
                 overlayColor: SBColors.blueAccent,
                 trackHeight: 4,
-                thumbShape: const RoundSliderThumbShape(
+                thumbShape: RoundSliderThumbShape(
                   enabledThumbRadius: 8,
                 ),
               ),
